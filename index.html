@@ -53,7 +53,8 @@ dialog{border:0;border-radius:25px;padding:21px;width:min(420px,calc(100% - 28px
 .calendar-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:13px}.calendar-filters label{min-width:0}.calendar-filters select{margin-top:4px}.tab{min-width:0;padding-inline:4px;position:relative}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--coral);color:#fff9eb;font-size:11px;font-weight:900;vertical-align:1px}
 .tab[aria-selected=true] .tab-badge{background:#f5c85b;color:#263e35}
-.bubble-zone{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:12px 16px 6px}
+.bubble-zone{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:12px 16px 6px;overflow:hidden;box-sizing:border-box}
+.bubble-zone.collapsing{transition:height .38s cubic-bezier(.4,0,.2,1),padding-top .38s cubic-bezier(.4,0,.2,1),padding-bottom .38s cubic-bezier(.4,0,.2,1),margin-bottom .38s cubic-bezier(.4,0,.2,1),opacity .26s ease}
 .bubble-zone.coins-zone{margin-bottom:-14px}
 .bubble-zone.intel-zone{padding-bottom:2px}
 .bubble-hint{width:100%;font-size:12px;font-weight:800;color:#23443a;opacity:.88;letter-spacing:.04em}
@@ -191,13 +192,32 @@ function pendingBubbles(type){
     }).join('')+
     '</div>';
 }
-function spawnCollectEffect(type, button, onArrive){
+function spawnCollectEffect(type, button, isLast, onArrive){
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { onArrive(); return; }
   const rect = button.getBoundingClientRect();
   const startX = rect.left + rect.width / 2;
   const startY = rect.top + rect.height / 2;
   button.classList.add('popping');
+  let collapseDelta = 0;
+  if (isLast) {
+    const zone = button.closest('.bubble-zone');
+    if (zone) {
+      const style = getComputedStyle(zone);
+      const currentH = zone.offsetHeight;
+      collapseDelta = Math.max(0, currentH + (parseFloat(style.marginBottom) || 0));
+      zone.style.height = currentH + 'px';
+      zone.classList.add('collapsing');
+      void zone.offsetHeight;
+      requestAnimationFrame(() => {
+        zone.style.height = '0px';
+        zone.style.paddingTop = '0px';
+        zone.style.paddingBottom = '0px';
+        zone.style.marginBottom = '0px';
+        zone.style.opacity = '0';
+      });
+    }
+  }
   const sparkColors = type === 'coins' ? ['#fff3b0','#f5c85b','#e69f28','#ffffff'] : ['#ffffff','#ffe29a','#a8decb','#6dbba2'];
   for (let i = 0; i < 6; i++) {
     const spark = document.createElement('span');
@@ -220,10 +240,10 @@ function spawnCollectEffect(type, button, onArrive){
     const tr = targetEl.getBoundingClientRect();
     if (type === 'coins') {
       endX = tr.left + tr.width * 0.68;
-      endY = tr.top + tr.height * 0.42;
+      endY = tr.top + tr.height * 0.42 - collapseDelta;
     } else {
       endX = tr.left + tr.width * 0.5;
-      endY = tr.top + tr.height * 0.5;
+      endY = tr.top + tr.height * 0.5 - collapseDelta;
     }
   }
   const orb = document.createElement('span');
@@ -253,8 +273,9 @@ function collectBubble(type, id, button){
   if (!item) return;
   button.dataset.collecting = '1';
   collectingIds.add(id);
+  const isLast = list.every(entry => collectingIds.has(entry.id));
   playPopSound(type);
-  spawnCollectEffect(type, button, () => {
+  spawnCollectEffect(type, button, isLast, () => {
     collectingIds.delete(id);
     const idx = (state.pending[type] || []).findIndex(entry => entry.id === id);
     if (idx === -1) return;
@@ -332,7 +353,12 @@ function history(type){
   const entries = state.history.filter(item => item.type === type).slice(0,5);
   return entries.length ? '<div class="section"><h2>最近记录</h2></div>' + entries.map(item => '<div class="log"><span>'+item.name+'</span><b>'+item.detail+'</b></div>').join('') : '';
 }
+let renderedTab = null;
 function render(change=0){
+  const sameTab = renderedTab === tab;
+  const prevZone = sameTab ? view.querySelector('.bubble-zone') : null;
+  const prevZoneHeight = prevZone ? prevZone.offsetHeight : 0;
+  renderedTab = tab;
   const tabLabels = {coins:'可用金币', intel:'智力环', calendar:'习惯日历'};
   document.querySelectorAll('[role=tab]').forEach(button => {
     button.setAttribute('aria-selected', button.id===tab);
@@ -356,6 +382,18 @@ function render(change=0){
       habits.map(habit=>'<div class="log"><span>'+habit.name+'</span><b>'+ (habit.value>0?'+':'')+habit.value+' 分</b></div>').join('')+history('intel');
   } else {
     view.innerHTML = habitCalendar();
+  }
+  if (sameTab && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nextZone = view.querySelector('.bubble-zone');
+    if (nextZone) {
+      const nextHeight = nextZone.offsetHeight;
+      if (Math.abs(nextHeight - prevZoneHeight) > 1) {
+        nextZone.animate([
+          { height: prevZoneHeight + 'px', opacity: prevZoneHeight ? 1 : 0 },
+          { height: nextHeight + 'px', opacity: 1 }
+        ], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)' });
+      }
+    }
   }
 }
 for(const entry of state.history){
