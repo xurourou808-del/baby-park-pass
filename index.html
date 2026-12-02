@@ -20,7 +20,20 @@ main{padding:0 22px 26px}.hero{position:relative;overflow:hidden;border-radius:2
 .art{position:relative}.art::before{content:"";position:absolute;inset:0 0 auto;height:48px;background:linear-gradient(to bottom,#9ebed0 0%,rgba(158,190,208,0) 100%);pointer-events:none;z-index:1}.jar-layer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}.jar-coin{transform-box:fill-box;transform-origin:center}.jar-coin.drop{animation:jar-drop .58s cubic-bezier(.5,.03,.86,.8) both;animation-delay:var(--delay)}.jar-coin.extra{animation-name:jar-extra}@keyframes jar-extra{0%{opacity:0;transform:translateY(-220px) rotate(-22deg)}20%{opacity:1}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(10px) scale(.8)}}.jar-coin.leave{animation:jar-leave .55s ease-in both;animation-delay:var(--delay)}@keyframes jar-drop{0%{opacity:0;transform:translateY(var(--fall, -260px)) rotate(-22deg)}18%{opacity:1}87%{transform:translateY(5px)}100%{transform:translateY(0)}}@keyframes jar-leave{to{opacity:0;transform:translateY(-245px) rotate(22deg)}}.art .change{inset:36% 15% auto auto}.art .change .token{width:43px;height:43px}.art .change-sign{display:none}@media(prefers-reduced-motion:reduce){.jar-coin.drop,.jar-coin.leave{animation:none}.jar-coin.leave,.jar-coin.extra{display:none}}.hero{isolation:isolate}.picture-meter{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:12px;background:#f7f1df}.token{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;background:#f5d281;border:2px solid #9d641b;box-shadow:inset 0 0 0 2px #ffe8a6}.token.empty{background:transparent;border:2px dashed #8b8066;box-shadow:none}.token.star{border:0;box-shadow:none;border-radius:0;background:#b46a1c;clip-path:polygon(50% 0,65% 33%,100% 38%,74% 64%,80% 100%,50% 82%,20% 100%,26% 64%,0 38%,35% 33%)}.token.star.empty{background:#bdb29b}.gate{margin-left:auto;font-size:19px}.change{position:absolute;z-index:1;inset:26% 0 auto;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding-inline:15px;pointer-events:none}.change .token{width:30px;height:30px;animation:arrive .95s both;animation-delay:calc(var(--i) * 75ms)}.change.loss .token{animation-name:depart}.change-sign{font-size:30px;font-weight:900;color:#263e35;background:#fff9eb;border-radius:99px;width:40px;height:40px;line-height:38px}.change.loss .change-sign{color:#9a382d}@keyframes arrive{0%{opacity:0;transform:translateY(-38px) scale(.8)}35%{opacity:1}75%{opacity:1;transform:translateY(20px)}100%{opacity:0;transform:translateY(54px) scale(.5)}}@keyframes depart{0%{opacity:1;transform:translateY(25px)}100%{opacity:0;transform:translateY(-50px) scale(.55)}}@media(prefers-reduced-motion:reduce){.change .token{animation:none}}
 .caption{padding:11px;background:var(--sage);font-size:13px;font-weight:800}
 .section{display:flex;justify-content:space-between;align-items:end;margin:23px 0 10px;gap:8px}h2{font-size:21px;margin:0}.section span{font-size:12px;color:#526b5c}
-.cards{display:grid;gap:9px}.card{width:100%;border:0;border-radius:17px;background:#efeada;padding:11px;display:flex;text-align:left;align-items:center;gap:11px}.card:nth-child(2){background:#f7e5d7}.card:nth-child(3){background:#e8edda}.badge{display:grid;place-items:center;background:#f9f4e8;border-radius:12px;width:43px;height:43px;font-size:23px;flex:none}.card b{display:block}.card small{display:block;color:#4b6456;margin-top:3px}.card em{max-width:92px;font-style:normal;font-size:12px;font-weight:800;color:#385341;text-align:right}
+.cards{display:grid;gap:10px}.card{width:100%;border:0;border-radius:17px;background:#efeada;padding:11px;display:flex;text-align:left;align-items:center;gap:11px}.card:nth-child(2){background:#f7e5d7}.card:nth-child(3){background:#e8edda}.badge{display:grid;place-items:center;background:#f9f4e8;border-radius:12px;width:43px;height:43px;font-size:23px;flex:none}.card b{display:block}.card small{display:block;color:#4b6456;margin-top:3px}.card em{max-width:92px;font-style:normal;font-size:12px;font-weight:800;color:#385341;text-align:right}
+.place-card{padding:13px 14px;border-radius:20px;gap:12px}
+.place-card .badge{width:54px;height:54px;border-radius:16px;font-size:30px}
+.place-main{min-width:0;flex:1}
+.place-name{display:flex;align-items:center;gap:5px;font-size:18px;font-weight:900;line-height:1.2}
+.place-reqs{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.req-pill{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:900;color:#465f52;font-variant-numeric:tabular-nums;white-space:nowrap}
+.req-pill.met{color:#2f6b47}
+.place-status{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap}
+.place-status.ready{flex-direction:row;align-items:center;gap:5px;background:#2f7d4c;color:#fff9eb;padding:8px 13px;border-radius:99px;font-size:15px;font-weight:900}
+.need-label{font-size:12px;font-weight:800;color:#556d5f;line-height:1.1}
+.need-num{display:inline-flex;align-items:baseline;gap:3px;font-size:28px;font-weight:950;line-height:1.05;color:#263e35;font-variant-numeric:tabular-nums;margin-top:2px}
+.need-num .unit{font-size:17px}
+.need-sub{font-size:12px;font-weight:800;color:#7a5226;margin-top:2px;font-variant-numeric:tabular-nums}
 .primary{border:0;border-radius:15px;padding:12px 15px;background:var(--coral);color:white;font-weight:800}.wide{width:100%;margin-top:14px}.primary:disabled{background:#ddd6c7;color:#58574d;cursor:default}
 .choice-group{border:0;padding:0;margin:15px 0 0;min-width:0}.choice-group legend{font-size:14px;font-weight:800;margin-bottom:8px}.choices{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.choices.ratings{grid-template-columns:repeat(4,minmax(0,1fr))}.choice{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:77px;border:2px solid transparent;border-radius:13px;background:#f2ebdb;padding:5px 2px;text-align:center;cursor:pointer;font-size:11px;font-weight:800;line-height:1.2}.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.choice:has(input:checked){border-color:#995039;background:#f8e3d0}.choice:focus-within{outline:2px solid #416353;outline-offset:2px}.choice svg{width:55px;height:42px;display:block}.ratings .choice svg{width:46px;height:42px}.reward{font-size:13px;color:#694417}
 dialog{border:0;border-radius:25px;padding:21px;width:min(420px,calc(100% - 28px));max-height:85dvh;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#243b35aa}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:8px}.close{border:0;background:#efe8d8;border-radius:50%;width:36px;height:36px;font-size:20px}.field{display:grid;gap:6px;margin-top:13px;font-size:14px;font-weight:700}.field input:not([type=checkbox]),select{width:100%;padding:9px;border:1px solid #aeb9a6;border-radius:10px;background:#fffcf5;color:var(--ink)}.check{display:flex;align-items:center;gap:8px}.muted{color:#50685a;font-size:13px;line-height:1.55}.log{padding:9px 0;border-bottom:1px solid #e3dece;display:flex;justify-content:space-between;gap:8px;font-size:14px}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--ink);color:#fff9eb;border-radius:100px;padding:11px 18px;z-index:2}#toast:empty{display:none}footer{text-align:center;color:#5c705f;padding:8px 0 21px;font-size:12px}
@@ -350,6 +363,22 @@ function gap(place){
   const score = Math.max(0, (place.minimum ?? 0) - state.score);
   return [coins && coins+' 枚金币', score && score+' 点智力分'].filter(Boolean).join('、');
 }
+function placeCard(place,i){
+  const needCoins = Math.max(0, place.cost - state.coins);
+  const needScore = Math.max(0, (place.minimum ?? 0) - state.score);
+  const ready = !needCoins && !needScore;
+  const reqs = '<span class="req-pill'+(needCoins?'':' met')+'" aria-label="需要'+place.cost+'枚金币">🪙 '+place.cost+'</span>'+
+    (place.minimum===null ? '' : '<span class="req-pill'+(needScore?'':' met')+'" aria-label="需要'+place.minimum+'智力分">✦ '+place.minimum+'</span>');
+  let status;
+  if(ready){
+    status = '<span class="place-status ready">✅ 可以去</span>';
+  } else if(needCoins){
+    status = '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needCoins+'<span class="unit" aria-hidden="true">🪙</span></span>'+(needScore?'<span class="need-sub">✦ 差 '+needScore+'</span>':'')+'</span>';
+  } else {
+    status = '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needScore+'<span class="unit" aria-hidden="true">✦</span></span></span>';
+  }
+  return '<button class="card place-card" data-action="place" data-i="'+i+'"><span class="badge" aria-hidden="true">'+place.icon+'</span><span class="place-main"><b class="place-name">'+place.name+(state.target===i?' ⭐':'')+'</b><span class="place-reqs">'+reqs+'</span></span>'+status+'</button>';
+}
 function history(type){
   const entries = state.history.filter(item => item.type === type).slice(0,5);
   return entries.length ? '<div class="section"><h2>最近记录</h2></div>' + entries.map(item => '<div class="log"><span>'+item.name+'</span><b>'+item.detail+'</b></div>').join('') : '';
@@ -376,7 +405,7 @@ function render(change=0){
       : '选一个想去的地方，开始攒金币吧';
     view.innerHTML = '<section class="hero"><p>我的金币储蓄罐</p><div class="count">'+state.coins+'<small>枚</small></div>'+pendingBubbles('coins')+'<div class="art" aria-hidden="true">'+jarCoins(change)+'</div><div class="caption">'+caption+'</div></section>'+
       '<button class="primary wide" data-action="earn">＋ 投入金币</button><div class="section"><h2>想去哪里玩？</h2><span>挑一个小目标</span></div>'+
-      '<div class="cards">'+state.places.map((place,i)=>'<button class="card" data-action="place" data-i="'+i+'"><span class="badge" aria-hidden="true">'+place.icon+'</span><span><b>'+place.name+(state.target===i?' · 我的目标':'')+'</b><small>'+condition(place)+'</small></span><span class="gate" aria-hidden="true">'+(gap(place)?'🔒':'✅')+'</span><em>'+(gap(place)?'还差 '+gap(place):'可以兑换')+'</em></button>').join('')+'</div>'+history('coins');
+      '<div class="cards">'+state.places.map((place,i)=>placeCard(place,i)).join('')+'</div>'+history('coins');
   } else if(tab==='intel'){
     view.innerHTML = intelligenceHero(change)+
       '<button class="primary wide" data-action="habit">＋ 记录今天的习惯</button><div class="section"><h2>智力分怎么变</h2></div>'+
