@@ -50,7 +50,32 @@ dialog{border:0;border-radius:25px;padding:21px;width:min(420px,calc(100% - 28px
 .calendar-grid button{min-height:43px;border:0;border-radius:9px;background:#fff9ed;padding:2px;font-size:13px}
 .calendar-grid button.good{background:#dce8cf}.calendar-grid button.today{outline:1px solid #557260;outline-offset:-1px}
 .calendar-grid small{display:block}.calendar-key{justify-content:center;flex-wrap:wrap;font-size:11px}
-.calendar-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:13px}.calendar-filters label{min-width:0}.calendar-filters select{margin-top:4px}.tab{min-width:0;padding-inline:4px}</style>
+.calendar-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:13px}.calendar-filters label{min-width:0}.calendar-filters select{margin-top:4px}.tab{min-width:0;padding-inline:4px;position:relative}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--coral);color:#fff9eb;font-size:11px;font-weight:900;vertical-align:1px}
+.tab[aria-selected=true] .tab-badge{background:#f5c85b;color:#263e35}
+.bubble-zone{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:12px 16px 6px}
+.bubble-zone.coins-zone{margin-bottom:-14px}
+.bubble-zone.intel-zone{padding-bottom:2px}
+.bubble-hint{width:100%;font-size:12px;font-weight:800;color:#23443a;opacity:.88;letter-spacing:.04em}
+.reward-bubble{position:relative;width:78px;height:78px;padding:6px;border-radius:50%;border:2px solid rgba(255,255,255,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 20px rgba(38,62,53,.18),inset 0 -6px 12px rgba(173,106,24,.18),inset 0 4px 8px rgba(255,255,255,.85);animation:bubble-float 2.6s ease-in-out infinite;animation-delay:var(--delay,0s);transition:transform .16s ease,box-shadow .16s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.reward-bubble::before{content:"";position:absolute;top:9px;left:15px;width:20px;height:10px;border-radius:50%;background:rgba(255,255,255,.72);transform:rotate(-26deg);pointer-events:none}
+.reward-bubble::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,255,255,.45);animation:bubble-pulse 2.2s ease-out infinite;animation-delay:var(--delay,0s);pointer-events:none}
+.reward-bubble.coin{background:radial-gradient(circle at 32% 24%,#fffef8 0%,#ffebb0 42%,#f5c85b 82%,#e1a530 100%);color:#4e3009}
+.reward-bubble.intel{background:radial-gradient(circle at 32% 24%,#ffffff 0%,#e5f9f1 42%,#a8decb 82%,#72bfa9 100%);color:#194238;box-shadow:0 10px 20px rgba(38,62,53,.18),inset 0 -6px 12px rgba(36,112,92,.18),inset 0 4px 8px rgba(255,255,255,.9)}
+.reward-bubble:active{transform:scale(.92)}
+.reward-bubble.popping{animation:bubble-pop .28s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none}
+.reward-bubble.popping::after{display:none}
+.bubble-val{font-size:18px;font-weight:950;line-height:1.05;white-space:nowrap}
+.bubble-label{max-width:64px;font-size:11px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.88}
+.fly-orb{position:fixed;z-index:99;pointer-events:none;display:grid;place-items:center;border-radius:50%;font-weight:900;will-change:transform,opacity}
+.fly-orb.coin{width:34px;height:34px;background:radial-gradient(circle at 32% 28%,#fff7d2,#f0b842 70%,#c5811c);border:2px solid #9d641b;color:#5c3508;font-size:15px;box-shadow:0 6px 14px rgba(157,100,27,.35)}
+.fly-orb.intel{width:34px;height:34px;background:radial-gradient(circle at 32% 28%,#ffffff,#ffe29a 58%,#e49a38);border:2px solid #fff7e0;color:#8e4914;font-size:18px;box-shadow:0 0 18px rgba(255,222,126,.85)}
+.pop-spark{position:fixed;z-index:98;width:9px;height:9px;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+@keyframes bubble-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes bubble-pulse{0%{transform:scale(.96);opacity:.65}70%,100%{transform:scale(1.18);opacity:0}}
+@keyframes bubble-pop{0%{transform:scale(1);opacity:1}45%{transform:scale(1.24);opacity:.95}100%{transform:scale(.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){.reward-bubble,.reward-bubble::after,.reward-bubble.popping{animation:none}}
+</style>
 <div class="app">
 <header><div><small>我的小小冒险</small><h1>宝宝游乐园通行证</h1></div><button class="pill" data-action="settings">妈妈设置</button></header>
 <nav aria-label="通行证" role="tablist"><button class="tab" role="tab" id="coins" aria-selected="true" aria-controls="view" data-action="coins">可用金币</button><button class="tab" role="tab" id="intel" aria-selected="false" aria-controls="view" data-action="intel">智力环</button><button class="tab" role="tab" id="calendar" aria-selected="false" aria-controls="view" data-action="calendar">习惯日历</button></nav>
@@ -62,6 +87,7 @@ dialog{border:0;border-radius:25px;padding:21px;width:min(420px,calc(100% - 28px
 const key = 'little-park-pass-v1';
 const initial = {
   coins: 0, score: 150, target: null, history: [],
+  pending: { coins: [], intel: [] },
   places: [
     {name:'泡泡米', icon:'🎡', cost:20, minimum:150},
     {name:'布布熊', icon:'🐻', cost:15, minimum:150},
@@ -72,6 +98,9 @@ let state = structuredClone(initial);
 try {
   state = JSON.parse(localStorage.getItem(key)) ?? state;
   state.score = Math.min(200, Math.max(0, state.score));
+  if (!state.pending || typeof state.pending !== 'object') state.pending = { coins: [], intel: [] };
+  if (!Array.isArray(state.pending.coins)) state.pending.coins = [];
+  if (!Array.isArray(state.pending.intel)) state.pending.intel = [];
   if (!state.coinBalanceReset20261110) {
     state.coins = 0;
     state.coinBalanceReset20261110 = true;
@@ -112,15 +141,134 @@ const habitPictures = [
   {label:'好好吃饭', picture:'<path d="M15 30q3-18 19-18t20 18" fill="#fff3d4"/><circle cx="29" cy="21" r="4" fill="#db8b6c"/><circle cx="41" cy="24" r="4" fill="#8ba575"/><path d="M10 29h49q-4 19-24 19T10 29Z" fill="#d78a70"/><path d="m49 25 12-17" stroke="#786752" stroke-width="4" stroke-linecap="round"/>'},
   {label:'DHA 和维生素 D', picture:'<rect x="15" y="15" width="29" height="34" rx="6" fill="#88a582"/><rect x="18" y="8" width="23" height="10" rx="3" fill="#627d62"/><rect x="18" y="24" width="23" height="14" rx="3" fill="#fff4d8"/><path d="M23 31q6-8 12 0-6 8-12 0Zm0 0-3-3v6Z" fill="#668976"/><circle cx="53" cy="38" r="9" fill="#ecc477"/><path d="M50 34h2q6 0 6 4t-6 4h-2Z" fill="none" stroke="#795843" stroke-width="2"/>'}
 ];
-function save(message, change=0){
-
+function save(message, change=0, scroll=false){
   try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
   render(change);
-  if(change && tab==='coins') view.querySelector('.hero').scrollIntoView({block:'nearest',behavior:'instant'});
-  if(change && tab==='intel') view.querySelector('.hero.intel').scrollIntoView({block:'nearest',behavior:'instant'});
+  if((change || scroll) && tab==='coins') view.querySelector('.hero').scrollIntoView({block:'nearest',behavior:'instant'});
+  if((change || scroll) && tab==='intel') view.querySelector('.hero.intel').scrollIntoView({block:'nearest',behavior:'instant'});
   toast.textContent = message;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.textContent = '', 3000);
+}
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+let audioCtx;
+function playPopSound(kind){
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = kind === 'coins' ? [660, 990] : [523.25, 659.25, 880];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.065 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.065);
+      osc.stop(now + idx * 0.065 + 0.24);
+    });
+  } catch {}
+}
+const collectingIds = new Set();
+function pendingBubbles(type){
+  const list = (state.pending[type] || []).filter(item => !collectingIds.has(item.id));
+  if (!list.length) return '';
+  const isCoins = type === 'coins';
+  const hint = isCoins ? '点一点金币气泡，收进储蓄罐吧' : '点一点闪亮气泡，充进智力环吧';
+  return '<div class="bubble-zone '+(isCoins?'coins-zone':'intel-zone')+'" aria-label="待领取气泡"><div class="bubble-hint">🫧 '+hint+'</div>'+
+    list.map((item, idx) => {
+      const val = isCoins ? '＋'+item.amount+'🪙' : '✦＋'+item.amount;
+      const aria = '领取'+item.label+'奖励 '+(isCoins ? item.amount+' 枚金币' : item.amount+' 点智力分');
+      return '<button type="button" class="reward-bubble '+(isCoins?'coin':'intel')+'" style="--delay:'+(idx * -0.45)+'s" data-action="collect-bubble" data-type="'+type+'" data-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(aria)+'"><span class="bubble-val">'+val+'</span><span class="bubble-label">'+escapeHtml(item.label)+'</span></button>';
+    }).join('')+
+    '</div>';
+}
+function spawnCollectEffect(type, button, onArrive){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { onArrive(); return; }
+  const rect = button.getBoundingClientRect();
+  const startX = rect.left + rect.width / 2;
+  const startY = rect.top + rect.height / 2;
+  button.classList.add('popping');
+  const sparkColors = type === 'coins' ? ['#fff3b0','#f5c85b','#e69f28','#ffffff'] : ['#ffffff','#ffe29a','#a8decb','#6dbba2'];
+  for (let i = 0; i < 6; i++) {
+    const spark = document.createElement('span');
+    spark.className = 'pop-spark';
+    spark.style.left = (startX - 4.5) + 'px';
+    spark.style.top = (startY - 4.5) + 'px';
+    spark.style.background = sparkColors[i % sparkColors.length];
+    document.body.appendChild(spark);
+    const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
+    const dist = 34 + Math.random() * 18;
+    const anim = spark.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate('+(Math.cos(angle)*dist)+'px,'+(Math.sin(angle)*dist)+'px) scale(0.2)', opacity: 0 }
+    ], { duration: 360, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    anim.onfinish = () => spark.remove();
+  }
+  const targetEl = type === 'coins' ? view.querySelector('.art') : view.querySelector('.score-ring');
+  let endX = startX, endY = startY + 110;
+  if (targetEl) {
+    const tr = targetEl.getBoundingClientRect();
+    if (type === 'coins') {
+      endX = tr.left + tr.width * 0.68;
+      endY = tr.top + tr.height * 0.42;
+    } else {
+      endX = tr.left + tr.width * 0.5;
+      endY = tr.top + tr.height * 0.5;
+    }
+  }
+  const orb = document.createElement('span');
+  orb.className = 'fly-orb ' + (type === 'coins' ? 'coin' : 'intel');
+  orb.textContent = type === 'coins' ? '🪙' : '✦';
+  orb.style.left = (startX - 17) + 'px';
+  orb.style.top = (startY - 17) + 'px';
+  document.body.appendChild(orb);
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const midX = dx * 0.5 + (dx >= 0 ? 18 : -18);
+  const midY = Math.min(0, dy * 0.35) - 24;
+  const fly = orb.animate([
+    { transform: 'translate(0,0) scale(1.15)', opacity: 1 },
+    { transform: 'translate('+midX+'px,'+midY+'px) scale(1.05)', opacity: 1, offset: 0.45 },
+    { transform: 'translate('+dx+'px,'+dy+'px) scale(0.45)', opacity: 0.2 }
+  ], { duration: 420, easing: 'cubic-bezier(.32,.08,.24,1)', fill: 'forwards' });
+  fly.onfinish = () => {
+    orb.remove();
+    onArrive();
+  };
+}
+function collectBubble(type, id, button){
+  if (button.dataset.collecting === '1' || collectingIds.has(id)) return;
+  const list = state.pending[type] || [];
+  const item = list.find(entry => entry.id === id);
+  if (!item) return;
+  button.dataset.collecting = '1';
+  collectingIds.add(id);
+  playPopSound(type);
+  spawnCollectEffect(type, button, () => {
+    collectingIds.delete(id);
+    const idx = (state.pending[type] || []).findIndex(entry => entry.id === id);
+    if (idx === -1) return;
+    const [collected] = state.pending[type].splice(idx, 1);
+    if (type === 'coins') {
+      state.coins += collected.amount;
+      save('叮当！收进 ' + collected.amount + ' 枚金币啦！', collected.amount);
+    } else {
+      const old = state.score;
+      state.score = Math.min(200, old + collected.amount);
+      const change = state.score - old;
+      save(state.score === 200 ? '智力环达到 200 分啦！' : '太棒啦！充进 ' + collected.amount + ' 点智力分，现在 ' + state.score + ' 分', change);
+    }
+  });
 }
 function jarCoins(change){
   const maximum = 400;
@@ -162,10 +310,12 @@ function intelligenceHero(change){
   const effect=change>0?' gain':change<0?' dip':'';
   const spark=change?'<span class="score-spark" aria-hidden="true">✦</span>':'';
   const delta=change ? (change>0?'＋':'−')+Math.abs(change)+' 分' : '';
+  const pendingIntel = state.pending.intel.length;
   const caption=state.score===200?'200 分，圆环全亮啦！'
     : change && previousTier!==tier ? (change>0?'小恐龙更有精神啦！':'小恐龙歇一歇')
+    : pendingIntel ? '还有 '+pendingIntel+' 个智力气泡，点一下收进圆环吧！'
     : '每段圆环代表 50 分';
-  return '<section class="hero intel'+effect+'"><p>我的智力环</p><div class="dino-portrait" role="img" aria-label="'+poses[tier]+'" style="background-position:'+x+' '+y+'"></div>'+spark+
+  return '<section class="hero intel'+effect+'"><p>我的智力环</p>'+pendingBubbles('intel')+'<div class="dino-portrait" role="img" aria-label="'+poses[tier]+'" style="background-position:'+x+' '+y+'"></div>'+spark+
     '<div class="score-ring"><svg viewBox="0 0 160 160" fill="none" stroke-width="12" aria-hidden="true">'+segments+'</svg><div><strong>'+state.score+'</strong><small>智力分 · 满分 200</small></div></div>'+
     '<div class="caption score-feedback" aria-live="polite">'+(delta?delta+' · ':'')+caption+'</div></section>';
 
@@ -183,12 +333,21 @@ function history(type){
   return entries.length ? '<div class="section"><h2>最近记录</h2></div>' + entries.map(item => '<div class="log"><span>'+item.name+'</span><b>'+item.detail+'</b></div>').join('') : '';
 }
 function render(change=0){
-  document.querySelectorAll('[role=tab]').forEach(button => button.setAttribute('aria-selected',button.id===tab));
+  const tabLabels = {coins:'可用金币', intel:'智力环', calendar:'习惯日历'};
+  document.querySelectorAll('[role=tab]').forEach(button => {
+    button.setAttribute('aria-selected', button.id===tab);
+    const pendingCount = button.id==='coins' ? state.pending.coins.filter(i=>!collectingIds.has(i.id)).length
+      : button.id==='intel' ? state.pending.intel.filter(i=>!collectingIds.has(i.id)).length : 0;
+    button.innerHTML = tabLabels[button.id] + (pendingCount ? '<span class="tab-badge" aria-label="'+pendingCount+'个待领取气泡">'+pendingCount+'</span>' : '');
+  });
   view.setAttribute('aria-labelledby',tab);
   if(tab==='coins'){
     const target = state.places[state.target];
-    const caption = target ? (gap(target) ? '去'+target.name+'还差 '+gap(target) : target.name+'的通行证亮起来啦') : '选一个想去的地方，开始攒金币吧';
-    view.innerHTML = '<section class="hero"><p>我的金币储蓄罐</p><div class="count">'+state.coins+'<small>枚</small></div><div class="art" aria-hidden="true">'+jarCoins(change)+'</div><div class="caption">'+caption+'</div></section>'+
+    const pendingCoins = state.pending.coins.length;
+    const caption = pendingCoins ? '还有 '+pendingCoins+' 个金币气泡，点一下收进罐子吧！'
+      : target ? (gap(target) ? '去'+target.name+'还差 '+gap(target) : target.name+'的通行证亮起来啦')
+      : '选一个想去的地方，开始攒金币吧';
+    view.innerHTML = '<section class="hero"><p>我的金币储蓄罐</p><div class="count">'+state.coins+'<small>枚</small></div>'+pendingBubbles('coins')+'<div class="art" aria-hidden="true">'+jarCoins(change)+'</div><div class="caption">'+caption+'</div></section>'+
       '<button class="primary wide" data-action="earn">＋ 投入金币</button><div class="section"><h2>想去哪里玩？</h2><span>挑一个小目标</span></div>'+
       '<div class="cards">'+state.places.map((place,i)=>'<button class="card" data-action="place" data-i="'+i+'"><span class="badge" aria-hidden="true">'+place.icon+'</span><span><b>'+place.name+(state.target===i?' · 我的目标':'')+'</b><small>'+condition(place)+'</small></span><span class="gate" aria-hidden="true">'+(gap(place)?'🔒':'✅')+'</span><em>'+(gap(place)?'还差 '+gap(place):'可以兑换')+'</em></button>').join('')+'</div>'+history('coins');
   } else if(tab==='intel'){
@@ -283,6 +442,10 @@ document.addEventListener('click', event => {
     openSheet(date,entries.length?entries.map(entry=>'<div class="log"><span>'+entry.name+' · '+calendarLabels[entry.kind]+'</span><b>'+entry.detail+'</b></div>').join(''):'<p class="muted">这一天没有符合当前筛选的习惯记录。</p>');
     return;
   }
+  if(action==='collect-bubble'){
+    collectBubble(button.dataset.type, button.dataset.id, button);
+    return;
+  }
   if(action==='earn'){
     const activityChoices=activities.map((name,i)=>pictureChoice('activity',i,name,activityArt[i],i===0)).join('');
     const ratingChoices=ratings.map(({name,delta},i)=>{
@@ -291,12 +454,21 @@ document.addEventListener('click', event => {
     }).join('');
     openSheet('妈妈来投金币','<fieldset class="choice-group"><legend>今天做了什么？</legend><div class="choices">'+activityChoices+'</div></fieldset><fieldset class="choice-group"><legend>今天的表现</legend><div class="choices ratings">'+ratingChoices+'</div></fieldset><button class="primary wide">确认记录</button>',data=>{
       const requested=Number(data.get('amount'));
+      const activityName=activities[Number(data.get('activity'))];
+      if(requested>0){
+        const id='c'+Date.now()+Math.random().toString(36).slice(2,6);
+        state.pending.coins.push({id,amount:requested,label:activityName});
+        record('coins',activityName,'＋'+requested+' 枚','good');
+        sheet.close();
+        save('＋'+requested+' 枚金币气泡飘出来啦，快让宝宝点一点！',0,true);
+        return;
+      }
       const amount=Math.max(-state.coins,requested);
       const sign=amount>0?'＋':amount<0?'−':'';
       state.coins+=amount;
-      record('coins',activities[Number(data.get('activity'))],sign+Math.abs(amount)+' 枚',requested>0?'good':requested<0?'bad':'neutral');
+      record('coins',activityName,sign+Math.abs(amount)+' 枚',requested<0?'bad':'neutral');
       sheet.close();
-      const message=amount>0?'叮当！存进 '+amount+' 枚金币':amount<0?'罐子里少了 '+Math.abs(amount)+' 枚金币':requested<0?'罐子已经空啦，记录已保存':'今天的活动记下啦';
+      const message=amount<0?'罐子里少了 '+Math.abs(amount)+' 枚金币':requested<0?'罐子已经空啦，记录已保存':'今天的活动记下啦';
       save(message,amount);
     });
   }
@@ -307,11 +479,20 @@ document.addEventListener('click', event => {
       return pictureChoice('habit',i,label,picture,false,'<span class="reward">'+score+'</span>');
     }).join('');
     openSheet('记录今天的习惯','<fieldset class="choice-group"><legend>今天发生了什么？</legend><div class="choices">'+choices+'</div></fieldset><button class="primary wide">确认记录</button>',data=>{
-      const habit=habits[Number(data.get('habit'))];
+      const habitIndex=Number(data.get('habit'));
+      const habit=habits[habitIndex];
+      if(habit.value>0){
+        const id='i'+Date.now()+Math.random().toString(36).slice(2,6);
+        state.pending.intel.push({id,amount:habit.value,label:habitPictures[habitIndex].label});
+        record('intel',habit.name,'+'+habit.value+' 分','good');
+        sheet.close();
+        save('＋'+habit.value+' 分智力气泡冒出来啦，快让宝宝点一点！',0,true);
+        return;
+      }
       const old=state.score;
       state.score=Math.min(200,Math.max(0,old+habit.value));
       const change=state.score-old;
-      record('intel',habit.name,(change>0?'+':'')+change+' 分',habit.value>0?'good':'bad');
+      record('intel',habit.name,(change>0?'+':'')+change+' 分','bad');
       sheet.close();save(state.score===200?'智力环达到 200 分啦！':'现在有 '+state.score+' 点智力分',change);
     });
   }
@@ -319,8 +500,9 @@ document.addEventListener('click', event => {
     openSheet('妈妈设置','<p class="muted">修改后，宝宝会在目的地卡片上看到新的条件。</p><div class="cards">'+state.places.map((place,i)=>'<button type="button" class="card" data-action="edit" data-i="'+i+'"><span class="badge">'+place.icon+'</span><span><b>'+place.name+'</b><small>'+condition(place)+'</small></span><em>编辑</em></button>').join('')+'</div><button type="button" class="pill wide" data-action="reset-coins">清空金币罐</button>');
   }
   if(action==='reset-coins'){
-    openSheet('清空金币罐','<p class="muted">金币余额和金币记录会清空，智力分和目的地设置会保留。</p><button class="primary wide">确认清空金币罐</button>',()=>{
+    openSheet('清空金币罐','<p class="muted">金币余额、待领金币气泡和金币记录会清空，智力分和目的地设置会保留。</p><button class="primary wide">确认清空金币罐</button>',()=>{
       state.coins=0;
+      state.pending.coins=[];
       state.history=state.history.filter(item=>item.type!=='coins');
       tab='coins';
       sheet.close();save('金币罐已清空');
