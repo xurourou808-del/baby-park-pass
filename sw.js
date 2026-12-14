@@ -1,5 +1,5 @@
-const CACHE = 'park-pass-offline-v18';
-const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './coin-jar.jpg', './dino-sheet.png', './meland-carwash.png'];
+const CACHE = 'park-pass-offline-v19';
+const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './coin-jar.jpg', './dino-sheet.png', './meland-carwash.png', './place-nebio.png', './place-bububear.png', './place-camping.png', './place-safari.png', './place-chimelong.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
 });
