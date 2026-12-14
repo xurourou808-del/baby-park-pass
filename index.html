@@ -36,6 +36,10 @@ main{padding:0 22px 26px}.hero{position:relative;overflow:hidden;border-radius:2
 .need-label{font-size:12px;font-weight:800;color:#556d5f;line-height:1.1}
 .need-num{display:inline-flex;align-items:baseline;gap:3px;font-size:28px;font-weight:950;line-height:1.05;color:#263e35;font-variant-numeric:tabular-nums;margin-top:2px}
 .need-num .unit{font-size:17px}
+.coin-ico{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.16em;flex:none}
+.need-num .coin-ico{width:22px;height:22px;vertical-align:-2px}
+.fly-orb.coin .coin-ico{width:24px;height:24px;vertical-align:0}
+.bubble-val{display:inline-flex;align-items:center;gap:2px}
 .need-sub{font-size:12px;font-weight:800;color:#7a5226;margin-top:2px;font-variant-numeric:tabular-nums}
 .primary{border:0;border-radius:15px;padding:12px 15px;background:var(--coral);color:white;font-weight:800}.wide{width:100%;margin-top:14px}.primary:disabled{background:#ddd6c7;color:#58574d;cursor:default}
 .choice-group{border:0;padding:0;margin:15px 0 0;min-width:0}.choice-group legend{font-size:14px;font-weight:800;margin-bottom:8px}.choices{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.choices.ratings{grid-template-columns:repeat(4,minmax(0,1fr))}.choice{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:77px;border:2px solid transparent;border-radius:13px;background:#f2ebdb;padding:5px 2px;text-align:center;cursor:pointer;font-size:11px;font-weight:800;line-height:1.2}.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.choice:has(input:checked){border-color:#995039;background:#f8e3d0}.choice:focus-within{outline:2px solid #416353;outline-offset:2px}.choice svg{width:55px;height:42px;display:block}.ratings .choice svg{width:46px;height:42px}.reward{font-size:13px;color:#694417}
@@ -242,6 +246,7 @@ function playPopSound(kind){
     });
   } catch {}
 }
+const coinIcon = '<svg class="coin-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#d99124"/><circle cx="12" cy="11.4" r="9.5" fill="#f7cf62" stroke="#b97419" stroke-width="1.4"/><circle cx="12" cy="11.4" r="6.8" fill="none" stroke="#fff0b5" stroke-width="1.3"/><path d="M12 7.2l1.25 2.55 2.8.4-2.02 1.98.48 2.78L12 13.6l-2.51 1.31.48-2.78-2.02-1.98 2.8-.4Z" fill="#d88d1f"/></svg>';
 const collectingIds = new Set();
 function pendingBubbles(type){
   const list = (state.pending[type] || []).filter(item => !collectingIds.has(item.id));
@@ -250,7 +255,7 @@ function pendingBubbles(type){
   const hint = isCoins ? '点一点金币气泡，收进储蓄罐吧' : '点一点闪亮气泡，充进智力环吧';
   return '<div class="bubble-zone '+(isCoins?'coins-zone':'intel-zone')+'" aria-label="待领取气泡"><div class="bubble-hint">🫧 '+hint+'</div>'+
     list.map((item, idx) => {
-      const val = isCoins ? '＋'+item.amount+'🪙' : '✦＋'+item.amount;
+      const val = isCoins ? '＋'+item.amount+coinIcon : '✦＋'+item.amount;
       const aria = '领取'+item.label+'奖励 '+(isCoins ? item.amount+' 枚金币' : item.amount+' 点智力分');
       return '<button type="button" class="reward-bubble '+(isCoins?'coin':'intel')+'" style="--delay:'+(idx * -0.45)+'s" data-action="collect-bubble" data-type="'+type+'" data-id="'+escapeHtml(item.id)+'" aria-label="'+escapeHtml(aria)+'"><span class="bubble-val">'+val+'</span><span class="bubble-label">'+escapeHtml(item.label)+'</span></button>';
     }).join('')+
@@ -312,7 +317,7 @@ function spawnCollectEffect(type, button, isLast, onArrive){
   }
   const orb = document.createElement('span');
   orb.className = 'fly-orb ' + (type === 'coins' ? 'coin' : 'intel');
-  orb.textContent = type === 'coins' ? '🪙' : '✦';
+  orb.innerHTML = type === 'coins' ? coinIcon : '✦';
   orb.style.left = (startX - 17) + 'px';
   orb.style.top = (startY - 17) + 'px';
   document.body.appendChild(orb);
@@ -413,9 +418,9 @@ function placeBadge(place){
 function placeCard(place,i){
   const needCoins = Math.max(0, place.cost - state.coins);
   const needScore = Math.max(0, (place.minimum ?? 0) - state.score);
-  const reqs = '<span class="req-pill'+(needCoins?'':' met')+'" aria-label="需要'+place.cost+'枚金币">🪙 '+place.cost+'</span>';
+  const reqs = '<span class="req-pill'+(needCoins?'':' met')+'" aria-label="需要'+place.cost+'枚金币">'+coinIcon+' '+place.cost+'</span>';
   const status = needCoins
-    ? '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needCoins+'<span class="unit" aria-hidden="true">🪙</span></span></span>'
+    ? '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needCoins+'<span class="unit" aria-hidden="true">'+coinIcon+'</span></span></span>'
     : '<span class="place-status ready">✅ '+(needScore?'金币够了':'可以去')+'</span>';
   return '<button class="card place-card" data-action="place" data-i="'+i+'">'+placeBadge(place)+'<span class="place-main"><b class="place-name">'+place.name+(state.target===i?' ⭐':'')+'</b><span class="place-reqs">'+reqs+'</span></span>'+status+'</button>';
 }
@@ -572,7 +577,7 @@ document.addEventListener('click', event => {
       const list=ratingsFor(activityIndex);
       return list.map(({name,delta,face})=>{
         const sign=delta>0?'＋':delta<0?'−':'';
-        return pictureChoice('amount',delta,name,ratingArt(face),false,'<span class="reward">'+sign+Math.abs(delta)+' 🪙</span>');
+        return pictureChoice('amount',delta,name,ratingArt(face),false,'<span class="reward">'+sign+Math.abs(delta)+' '+coinIcon+'</span>');
       }).join('');
     };
     openSheet('妈妈来投金币','<fieldset class="choice-group"><legend>今天做了什么？</legend><div class="choices">'+activityChoices+'</div></fieldset><fieldset class="choice-group"><legend>今天的表现</legend><div class="choices ratings" id="ratingChoices">'+renderRatingChoices(0)+'</div></fieldset><button class="primary wide">确认记录</button>',data=>{
