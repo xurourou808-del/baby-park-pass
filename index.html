@@ -103,16 +103,24 @@ dialog{border:0;border-radius:25px;padding:21px;width:min(420px,calc(100% - 28px
 <div id="toast" role="status"></div>
 <script>
 const key = 'little-park-pass-v1';
+const placeIconImages = {
+  '奈尔宝': 'place-nebio.png',
+  'meland': 'meland-carwash.png',
+  '布布熊': 'place-bububear.png',
+  '露营': 'place-camping.png',
+  '野生动物园': 'place-safari.png',
+  '珠海长隆': 'place-chimelong.png'
+};
 const initial = {
   coins: 0, score: 150, target: null, history: [],
   pending: { coins: [], intel: [] },
   places: [
-    {name:'奈尔宝', icon:'🎠', cost:20, minimum:150},
+    {name:'奈尔宝', icon:'🎠', iconImg:'place-nebio.png', cost:20, minimum:150},
     {name:'meland', icon:'🚗', iconImg:'meland-carwash.png', cost:20, minimum:150},
-    {name:'布布熊', icon:'🐻', cost:15, minimum:150},
-    {name:'露营', icon:'⛺', cost:5, minimum:null},
-    {name:'野生动物园', icon:'🦁', cost:20, minimum:150},
-    {name:'珠海长隆', icon:'🐋', cost:30, minimum:180}
+    {name:'布布熊', icon:'🐻', iconImg:'place-bububear.png', cost:15, minimum:150},
+    {name:'露营', icon:'⛺', iconImg:'place-camping.png', cost:5, minimum:null},
+    {name:'野生动物园', icon:'🦁', iconImg:'place-safari.png', cost:20, minimum:150},
+    {name:'珠海长隆', icon:'🐋', iconImg:'place-chimelong.png', cost:30, minimum:180}
   ]
 };
 let state = structuredClone(initial);
@@ -155,6 +163,9 @@ try {
     }
     state.placesUpdate20261214 = true;
     localStorage.setItem(key, JSON.stringify(state));
+  }
+  for (const p of state.places) {
+    if (placeIconImages[p.name]) p.iconImg = placeIconImages[p.name];
   }
 } catch {}
 let tab = 'coins';
