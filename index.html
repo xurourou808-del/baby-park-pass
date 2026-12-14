@@ -22,8 +22,9 @@ main{padding:0 22px 26px}.hero{position:relative;overflow:hidden;border-radius:2
 .art{position:relative}.art::before{content:"";position:absolute;inset:0 0 auto;height:28px;background:linear-gradient(to bottom,#9fbed1 0%,rgba(159,190,209,0) 100%);pointer-events:none;z-index:1}.jar-layer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}.jar-coin{transform-box:fill-box;transform-origin:center}.jar-coin.drop{animation:jar-drop .58s cubic-bezier(.5,.03,.86,.8) both;animation-delay:var(--delay)}.jar-coin.extra{animation-name:jar-extra}@keyframes jar-extra{0%{opacity:0;transform:translateY(-220px) rotate(-22deg)}20%{opacity:1}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(10px) scale(.8)}}.jar-coin.leave{animation:jar-leave .55s ease-in both;animation-delay:var(--delay)}@keyframes jar-drop{0%{opacity:0;transform:translateY(var(--fall, -260px)) rotate(-22deg)}18%{opacity:1}87%{transform:translateY(5px)}100%{transform:translateY(0)}}@keyframes jar-leave{to{opacity:0;transform:translateY(-245px) rotate(22deg)}}.art .change{inset:36% 15% auto auto}.art .change .token{width:43px;height:43px}.art .change-sign{display:none}@media(prefers-reduced-motion:reduce){.jar-coin.drop,.jar-coin.leave{animation:none}.jar-coin.leave,.jar-coin.extra{display:none}}.hero{isolation:isolate}.picture-meter{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:12px;background:#f7f1df}.token{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;background:#f5d281;border:2px solid #9d641b;box-shadow:inset 0 0 0 2px #ffe8a6}.token.empty{background:transparent;border:2px dashed #8b8066;box-shadow:none}.token.star{border:0;box-shadow:none;border-radius:0;background:#b46a1c;clip-path:polygon(50% 0,65% 33%,100% 38%,74% 64%,80% 100%,50% 82%,20% 100%,26% 64%,0 38%,35% 33%)}.token.star.empty{background:#bdb29b}.gate{margin-left:auto;font-size:19px}.change{position:absolute;z-index:1;inset:26% 0 auto;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding-inline:15px;pointer-events:none}.change .token{width:30px;height:30px;animation:arrive .95s both;animation-delay:calc(var(--i) * 75ms)}.change.loss .token{animation-name:depart}.change-sign{font-size:30px;font-weight:900;color:#263e35;background:#fff9eb;border-radius:99px;width:40px;height:40px;line-height:38px}.change.loss .change-sign{color:#9a382d}@keyframes arrive{0%{opacity:0;transform:translateY(-38px) scale(.8)}35%{opacity:1}75%{opacity:1;transform:translateY(20px)}100%{opacity:0;transform:translateY(54px) scale(.5)}}@keyframes depart{0%{opacity:1;transform:translateY(25px)}100%{opacity:0;transform:translateY(-50px) scale(.55)}}@media(prefers-reduced-motion:reduce){.change .token{animation:none}}
 .caption{padding:11px;background:var(--sage);font-size:13px;font-weight:800}
 .section{display:flex;justify-content:space-between;align-items:end;margin:23px 0 10px;gap:8px}h2{font-size:21px;margin:0}.section span{font-size:12px;color:#526b5c}
-.cards{display:grid;gap:10px}.card{width:100%;border:0;border-radius:17px;background:#efeada;padding:11px;display:flex;text-align:left;align-items:center;gap:11px}.card:nth-child(2){background:#f7e5d7}.card:nth-child(3){background:#e8edda}.card:nth-child(4){background:#e2edf1}.badge{display:grid;place-items:center;background:#f9f4e8;border-radius:12px;width:43px;height:43px;font-size:23px;flex:none}.card b{display:block}.card small{display:block;color:#4b6456;margin-top:3px}.card em{max-width:92px;font-style:normal;font-size:12px;font-weight:800;color:#385341;text-align:right}
+.cards{display:grid;gap:10px}.card{width:100%;border:0;border-radius:17px;background:#efeada;padding:11px;display:flex;text-align:left;align-items:center;gap:11px}.card:nth-child(4n+2){background:#f7e5d7}.card:nth-child(4n+3){background:#e8edda}.card:nth-child(4n+4){background:#e2edf1}.badge{display:grid;place-items:center;background:#f9f4e8;border-radius:12px;width:43px;height:43px;font-size:23px;flex:none;overflow:hidden}.badge img{width:100%;height:100%;object-fit:cover;display:block}.card b{display:block}.card small{display:block;color:#4b6456;margin-top:3px}.card em{max-width:92px;font-style:normal;font-size:12px;font-weight:800;color:#385341;text-align:right}
 .place-card{padding:13px 14px;border-radius:20px;gap:12px}
+.place-card.static{cursor:default}
 .place-card .badge{width:54px;height:54px;border-radius:16px;font-size:30px}
 .place-main{min-width:0;flex:1}
 .place-name{display:flex;align-items:center;gap:5px;font-size:18px;font-weight:900;line-height:1.2}
@@ -106,10 +107,12 @@ const initial = {
   coins: 0, score: 150, target: null, history: [],
   pending: { coins: [], intel: [] },
   places: [
-    {name:'泡泡米', icon:'🎡', cost:20, minimum:150},
+    {name:'奈尔宝', icon:'🎠', cost:20, minimum:150},
+    {name:'meland', icon:'🚗', iconImg:'meland-carwash.png', cost:20, minimum:150},
     {name:'布布熊', icon:'🐻', cost:15, minimum:150},
     {name:'露营', icon:'⛺', cost:5, minimum:null},
-    {name:'野生动物园', icon:'🦁', cost:20, minimum:150}
+    {name:'野生动物园', icon:'🦁', cost:20, minimum:150},
+    {name:'珠海长隆', icon:'🐋', cost:30, minimum:180}
   ]
 };
 let state = structuredClone(initial);
@@ -129,6 +132,28 @@ try {
       state.places.push({name:'野生动物园', icon:'🦁', cost:20, minimum:150});
     }
     state.addedSafari20261204 = true;
+    localStorage.setItem(key, JSON.stringify(state));
+  }
+  if (!state.placesUpdate20261214) {
+    const oldIdx = state.places.findIndex(p => p.name === '泡泡米');
+    const baseCost = oldIdx !== -1 ? state.places[oldIdx].cost : 20;
+    const baseMin = oldIdx !== -1 ? state.places[oldIdx].minimum : 150;
+    const nebio = {name:'奈尔宝', icon:'🎠', cost:baseCost, minimum:baseMin};
+    const meland = {name:'meland', icon:'🚗', iconImg:'meland-carwash.png', cost:baseCost, minimum:baseMin};
+    if (oldIdx !== -1) {
+      state.places.splice(oldIdx, 1, nebio, meland);
+      if (state.target === oldIdx) state.target = null;
+      else if (state.target !== null && state.target > oldIdx) state.target += 1;
+    } else {
+      if (!state.places.some(p => p.name === 'meland')) state.places.unshift(meland);
+      if (!state.places.some(p => p.name === '奈尔宝')) state.places.unshift(nebio);
+    }
+    const melandItem = state.places.find(p => p.name === 'meland');
+    if (melandItem && !melandItem.iconImg) melandItem.iconImg = 'meland-carwash.png';
+    if (!state.places.some(p => p.name === '珠海长隆')) {
+      state.places.push({name:'珠海长隆', icon:'🐋', cost:30, minimum:180});
+    }
+    state.placesUpdate20261214 = true;
     localStorage.setItem(key, JSON.stringify(state));
   }
 } catch {}
@@ -365,6 +390,11 @@ function gap(place){
   const score = Math.max(0, (place.minimum ?? 0) - state.score);
   return [coins && coins+' 枚金币', score && score+' 点智力分'].filter(Boolean).join('、');
 }
+function placeBadge(place){
+  return place.iconImg
+    ? '<span class="badge" aria-hidden="true"><img src="'+place.iconImg+'" alt=""></span>'
+    : '<span class="badge" aria-hidden="true">'+place.icon+'</span>';
+}
 function placeCard(place,i){
   const needCoins = Math.max(0, place.cost - state.coins);
   const needScore = Math.max(0, (place.minimum ?? 0) - state.score);
@@ -379,7 +409,18 @@ function placeCard(place,i){
   } else {
     status = '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needScore+'<span class="unit" aria-hidden="true">✦</span></span></span>';
   }
-  return '<button class="card place-card" data-action="place" data-i="'+i+'"><span class="badge" aria-hidden="true">'+place.icon+'</span><span class="place-main"><b class="place-name">'+place.name+(state.target===i?' ⭐':'')+'</b><span class="place-reqs">'+reqs+'</span></span>'+status+'</button>';
+  return '<button class="card place-card" data-action="place" data-i="'+i+'">'+placeBadge(place)+'<span class="place-main"><b class="place-name">'+place.name+(state.target===i?' ⭐':'')+'</b><span class="place-reqs">'+reqs+'</span></span>'+status+'</button>';
+}
+function intelPlaceCard(place){
+  const needScore = Math.max(0, (place.minimum ?? 0) - state.score);
+  const pass = place.minimum === null || needScore === 0;
+  const req = place.minimum === null
+    ? '<span class="req-pill met">不限智力</span>'
+    : '<span class="req-pill'+(pass?' met':'')+'" aria-label="需要'+place.minimum+'智力分">✦ '+place.minimum+'</span>';
+  const status = pass
+    ? '<span class="place-status ready">✅ 可以去</span>'
+    : '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needScore+'<span class="unit" aria-hidden="true">✦</span></span></span>';
+  return '<div class="card place-card static">'+placeBadge(place)+'<span class="place-main"><b class="place-name">'+place.name+'</b><span class="place-reqs">'+req+'</span></span>'+status+'</div>';
 }
 function history(type){
   const entries = state.history.filter(item => item.type === type).slice(0,5);
@@ -405,7 +446,8 @@ function render(change=0){
       '<div class="cards">'+state.places.map((place,i)=>placeCard(place,i)).join('')+'</div>'+history('coins');
   } else if(tab==='intel'){
     view.innerHTML = intelligenceHero(change)+
-      '<button class="primary wide" data-action="habit">＋ 记录今天的习惯</button><div class="section"><h2>智力分怎么变</h2></div>'+
+      '<button class="primary wide" data-action="habit">＋ 记录今天的习惯</button><div class="section"><h2>智力够不够去玩？</h2><span>满门槛就亮绿灯</span></div>'+
+      '<div class="cards">'+state.places.map(place=>intelPlaceCard(place)).join('')+'</div><div class="section"><h2>智力分怎么变</h2></div>'+
       habits.map(habit=>'<div class="log"><span>'+habit.name+'</span><b>'+ (habit.value>0?'+':'')+habit.value+' 分</b></div>').join('')+history('intel');
   } else {
     view.innerHTML = habitCalendar();
@@ -562,7 +604,7 @@ document.addEventListener('click', event => {
     });
   }
   if(action==='settings'){
-    openSheet('妈妈设置','<p class="muted">修改后，宝宝会在目的地卡片上看到新的条件。</p><div class="cards">'+state.places.map((place,i)=>'<button type="button" class="card" data-action="edit" data-i="'+i+'"><span class="badge">'+place.icon+'</span><span><b>'+place.name+'</b><small>'+condition(place)+'</small></span><em>编辑</em></button>').join('')+'</div><button type="button" class="pill wide" data-action="reset-coins">清空金币罐</button>');
+    openSheet('妈妈设置','<p class="muted">修改后，宝宝会在目的地卡片上看到新的条件。</p><div class="cards">'+state.places.map((place,i)=>'<button type="button" class="card" data-action="edit" data-i="'+i+'">'+placeBadge(place)+'<span><b>'+place.name+'</b><small>'+condition(place)+'</small></span><em>编辑</em></button>').join('')+'</div><button type="button" class="pill wide" data-action="reset-coins">清空金币罐</button>');
   }
   if(action==='reset-coins'){
     openSheet('清空金币罐','<p class="muted">金币余额、待领金币气泡和金币记录会清空，智力分和目的地设置会保留。</p><button class="primary wide">确认清空金币罐</button>',()=>{
