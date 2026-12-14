@@ -398,17 +398,10 @@ function placeBadge(place){
 function placeCard(place,i){
   const needCoins = Math.max(0, place.cost - state.coins);
   const needScore = Math.max(0, (place.minimum ?? 0) - state.score);
-  const ready = !needCoins && !needScore;
-  const reqs = '<span class="req-pill'+(needCoins?'':' met')+'" aria-label="需要'+place.cost+'枚金币">🪙 '+place.cost+'</span>'+
-    (place.minimum===null ? '' : '<span class="req-pill'+(needScore?'':' met')+'" aria-label="需要'+place.minimum+'智力分">✦ '+place.minimum+'</span>');
-  let status;
-  if(ready){
-    status = '<span class="place-status ready">✅ 可以去</span>';
-  } else if(needCoins){
-    status = '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needCoins+'<span class="unit" aria-hidden="true">🪙</span></span>'+(needScore?'<span class="need-sub">✦ 差 '+needScore+'</span>':'')+'</span>';
-  } else {
-    status = '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needScore+'<span class="unit" aria-hidden="true">✦</span></span></span>';
-  }
+  const reqs = '<span class="req-pill'+(needCoins?'':' met')+'" aria-label="需要'+place.cost+'枚金币">🪙 '+place.cost+'</span>';
+  const status = needCoins
+    ? '<span class="place-status"><span class="need-label">🔒 还差</span><span class="need-num">'+needCoins+'<span class="unit" aria-hidden="true">🪙</span></span></span>'
+    : '<span class="place-status ready">✅ '+(needScore?'金币够了':'可以去')+'</span>';
   return '<button class="card place-card" data-action="place" data-i="'+i+'">'+placeBadge(place)+'<span class="place-main"><b class="place-name">'+place.name+(state.target===i?' ⭐':'')+'</b><span class="place-reqs">'+reqs+'</span></span>'+status+'</button>';
 }
 function intelPlaceCard(place){
@@ -441,13 +434,17 @@ function render(change=0){
   });
   view.setAttribute('aria-labelledby',tab);
   if(tab==='coins'){
+    const sortedCoins = state.places.map((place,i)=>({place,i}))
+      .sort((a,b)=>(b.place.cost - a.place.cost) || ((b.place.minimum??0) - (a.place.minimum??0)) || (a.i - b.i));
     view.innerHTML = '<section class="hero"><p>我的金币储蓄罐</p><div class="count">'+state.coins+'<small>枚</small></div>'+pendingBubbles('coins')+'<div class="art" aria-hidden="true">'+jarCoins(change)+'</div></section>'+
       '<button class="primary wide" data-action="earn">＋ 投入金币</button><div class="section"><h2>想去哪里玩？</h2><span>挑一个小目标</span></div>'+
-      '<div class="cards">'+state.places.map((place,i)=>placeCard(place,i)).join('')+'</div>'+history('coins');
+      '<div class="cards">'+sortedCoins.map(({place,i})=>placeCard(place,i)).join('')+'</div>'+history('coins');
   } else if(tab==='intel'){
+    const sortedIntel = state.places.map((place,i)=>({place,i}))
+      .sort((a,b)=>((b.place.minimum??0) - (a.place.minimum??0)) || (b.place.cost - a.place.cost) || (a.i - b.i));
     view.innerHTML = intelligenceHero(change)+
       '<button class="primary wide" data-action="habit">＋ 记录今天的习惯</button><div class="section"><h2>智力够不够去玩？</h2><span>满门槛就亮绿灯</span></div>'+
-      '<div class="cards">'+state.places.map(place=>intelPlaceCard(place)).join('')+'</div><div class="section"><h2>智力分怎么变</h2></div>'+
+      '<div class="cards">'+sortedIntel.map(({place})=>intelPlaceCard(place)).join('')+'</div><div class="section"><h2>智力分怎么变</h2></div>'+
       habits.map(habit=>'<div class="log"><span>'+habit.name+'</span><b>'+ (habit.value>0?'+':'')+habit.value+' 分</b></div>').join('')+history('intel');
   } else {
     view.innerHTML = habitCalendar();
