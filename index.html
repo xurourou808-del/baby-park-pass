@@ -172,7 +172,11 @@ const activityArt = [
   '<path d="M8 28q0-15 14-15h11q14 0 14 12T33 38H19l-8 7 2-10q-5-2-5-7Z" fill="#8fae87"/><path d="M34 31q0-11 11-11h8q11 0 11 11T53 43h-4l-8 6v-7q-7-3-7-11Z" fill="#e99780"/><path d="M18 26h16m9 5h12" stroke="#fff8e7" stroke-width="3" stroke-linecap="round"/>',
   '<rect x="8" y="13" width="54" height="35" rx="9" fill="#84a9b8"/><rect x="13" y="18" width="44" height="25" rx="5" fill="#f7dfaa"/><path d="m31 24 12 7-12 7Z" fill="#c26350"/><path d="m29 12 6-6 7 6" stroke="#607b6e" stroke-width="2" fill="none"/>'
 ];
-const ratings = [{name:'很棒',delta:3},{name:'一般',delta:1},{name:'不好',delta:0},{name:'特别不好',delta:-1}];
+const classRatings = [{name:'很棒',delta:3,face:0},{name:'不错',delta:2,face:1},{name:'一般',delta:1,face:2},{name:'不好',delta:-1,face:3}];
+const dailyRatings = [{name:'很棒',delta:1,face:0},{name:'一般',delta:0,face:1},{name:'不好',delta:-1,face:3}];
+function ratingsFor(activityIndex){
+  return activityIndex < 3 ? classRatings : dailyRatings;
+}
 function ratingArt(i){
   const colors=['#efc779','#f2d79b','#a9beaa','#a5c5d5'];
   const mouth=['M18 28q7 10 14 0Z','M19 29q6 5 12 0','M20 33q5-7 10 0','M20 34a5 6 0 1 1 10 0Z'][i];
@@ -509,6 +513,7 @@ function habitCalendar(){
 }
 function openSheet(title, content, submit){
   document.querySelector('#sheetTitle').textContent = title;
+  form.onchange = null;
   form.innerHTML = content;
   form.onsubmit = event => {
     event.preventDefault();
@@ -552,11 +557,14 @@ document.addEventListener('click', event => {
   }
   if(action==='earn'){
     const activityChoices=activities.map((name,i)=>pictureChoice('activity',i,name,activityArt[i],i===0)).join('');
-    const ratingChoices=ratings.map(({name,delta},i)=>{
-      const sign=delta>0?'＋':delta<0?'−':'';
-      return pictureChoice('amount',delta,name,ratingArt(i),false,'<span class="reward">'+sign+Math.abs(delta)+' 🪙</span>');
-    }).join('');
-    openSheet('妈妈来投金币','<fieldset class="choice-group"><legend>今天做了什么？</legend><div class="choices">'+activityChoices+'</div></fieldset><fieldset class="choice-group"><legend>今天的表现</legend><div class="choices ratings">'+ratingChoices+'</div></fieldset><button class="primary wide">确认记录</button>',data=>{
+    const renderRatingChoices=activityIndex=>{
+      const list=ratingsFor(activityIndex);
+      return list.map(({name,delta,face})=>{
+        const sign=delta>0?'＋':delta<0?'−':'';
+        return pictureChoice('amount',delta,name,ratingArt(face),false,'<span class="reward">'+sign+Math.abs(delta)+' 🪙</span>');
+      }).join('');
+    };
+    openSheet('妈妈来投金币','<fieldset class="choice-group"><legend>今天做了什么？</legend><div class="choices">'+activityChoices+'</div></fieldset><fieldset class="choice-group"><legend>今天的表现</legend><div class="choices ratings" id="ratingChoices">'+renderRatingChoices(0)+'</div></fieldset><button class="primary wide">确认记录</button>',data=>{
       const requested=Number(data.get('amount'));
       const activityName=activities[Number(data.get('activity'))];
       if(requested>0){
@@ -575,6 +583,16 @@ document.addEventListener('click', event => {
       const message=amount<0?'罐子里少了 '+Math.abs(amount)+' 枚金币':requested<0?'罐子已经空啦，记录已保存':'今天的活动记下啦';
       save(message,amount);
     });
+    const ratingBox=document.querySelector('#ratingChoices');
+    const syncRatings=idx=>{
+      const list=ratingsFor(idx);
+      ratingBox.style.gridTemplateColumns='repeat('+list.length+',minmax(0,1fr))';
+      ratingBox.innerHTML=renderRatingChoices(idx);
+    };
+    form.onchange=ev=>{
+      if(ev.target.name==='activity') syncRatings(Number(ev.target.value));
+    };
+    syncRatings(0);
   }
   if(action==='habit'){
     const choices=habitPictures.map(({label,picture},i)=>{
