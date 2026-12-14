@@ -1,21 +1,53 @@
-const CACHE = 'park-pass-offline-v24';
-const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './coin-jar.jpg', './dino-sheet.png', './meland-carwash.png', './place-nebio.png', './place-bububear.png', './place-camping.png', './place-safari.png', './place-chimelong.png'];
+const CACHE = 'park-pass-offline-v25';
+const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then(cache =>
+      Promise.allSettled(FILES.map(url => cache.add(url)))
+    )
+  );
 });
+
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith('park-pass-offline-') && key !== CACHE)
-      .map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key.startsWith('park-pass-offline-') && key !== CACHE)
+        .map(key => caches.delete(key))
+    )).then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(event.request).then(response => {
-    if (response.ok) {
-      const copy = response.clone();
-      event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));
-    }
-    return response;
-  }).catch(() => caches.match(event.request)));
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isAsset = /\.(png|jpe?g|webp|svg|webmanifest)$/i.test(url.pathname);
+  if (isAsset) {
+    event.respondWith(
+      caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(CACHE).then(c => c.put(event.request, copy)));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
+
+  event.respondWith(
+    Promise.race([
+      fetch(event.request).then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(CACHE).then(c => c.put(event.request, copy)));
+        }
+        return res;
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
+    ]).catch(() => caches.match(event.request).then(cached => cached || fetch(event.request)))
+  );
 });
