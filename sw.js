@@ -1,11 +1,11 @@
-const CACHE = 'park-pass-offline-v25';
+const CACHE = 'park-pass-offline-v26';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(cache =>
-      Promise.allSettled(FILES.map(url => cache.add(url)))
+      Promise.allSettled(FILES.map(url => cache.add(new Request(url, { cache: 'reload' }))))
     )
   );
 });
@@ -24,30 +24,35 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isAsset = /\.(png|jpe?g|webp|svg|webmanifest)$/i.test(url.pathname);
-  if (isAsset) {
-    event.respondWith(
-      caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(c => c.put(event.request, copy)));
-        }
-        return res;
-      }))
-    );
-    return;
-  }
+  const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
+  // Stale-While-Revalidate: serve local cache in 0ms (no white screen), update cache silently in background
   event.respondWith(
-    Promise.race([
-      fetch(event.request).then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(c => c.put(event.request, copy)));
+    caches.open(CACHE).then(async cache => {
+      const cached = await cache.match(event.request, { ignoreSearch: true })
+        || (isNav ? (await cache.match('./index.html') || await cache.match('./')) : null);
+
+      const networkUpdate = fetch(event.request).then(res => {
+        if (res && res.ok) {
+          cache.put(event.request, res.clone());
+          if (isNav) {
+            cache.put('./index.html', res.clone());
+            cache.put('./', res.clone());
+          }
         }
         return res;
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
-    ]).catch(() => caches.match(event.request).then(cached => cached || fetch(event.request)))
+      }).catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkUpdate);
+        return cached;
+      }
+
+      const fresh = await networkUpdate;
+      return fresh || new Response('离线加载失败，请联网后重试', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    })
   );
 });
