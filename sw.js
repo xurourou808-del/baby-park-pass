@@ -1,4 +1,4 @@
-const CACHE = 'park-pass-offline-v34';
+const CACHE = 'park-pass-offline-v35';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png'];
 
 self.addEventListener('install', event => {
